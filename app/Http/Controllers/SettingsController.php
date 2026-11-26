@@ -231,6 +231,9 @@ class SettingsController extends Controller
                 'last_reading' => 'sometimes|string|max:30',
             ]);
 
+            // Meter readings store nozzle IDs upper-cased — keep config consistent.
+            $data['nozzle_id'] = strtoupper(trim($data['nozzle_id']));
+
             $nozzle = Nozzle::create(array_merge($data, ['station_id' => $station->id]));
 
             return $this->success('Nozzle added.', ['nozzle' => $nozzle], 201);
