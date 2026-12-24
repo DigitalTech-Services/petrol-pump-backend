@@ -112,6 +112,7 @@ Route::middleware(['auth:sanctum', 'role:user,sub_user'])->prefix('settings')->g
     Route::get('/',            [SettingsController::class, 'getStation']);
     Route::get('/fuel-rates',  [SettingsController::class, 'getFuelRates']);
     Route::get('/nozzles',     [SettingsController::class, 'getNozzles']);
+    Route::get('/tank-sizes',  [SettingsController::class, 'getTankSizes']);
 });
 
 Route::middleware(['auth:sanctum', 'role:sub_user', 'station.assigned'])->prefix('settings')->group(function () {
@@ -120,6 +121,9 @@ Route::middleware(['auth:sanctum', 'role:sub_user', 'station.assigned'])->prefix
 
     // Fuel rates
     Route::put('/fuel-rates',          [SettingsController::class, 'updateFuelRates']);
+
+    // Tank sizes
+    Route::put('/tank-sizes',          [SettingsController::class, 'updateTankSizes']);
 
     // Nozzles
     Route::post('/nozzles',            [SettingsController::class, 'storeNozzle']);
