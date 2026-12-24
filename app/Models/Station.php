@@ -25,6 +25,7 @@ class Station extends Model
         'gst',
         'pan',
         'phone',
+        'tank_ms', 'tank_hsd', 'tank_speed',
         'created_by_id', 'created_by_name', 'created_host_name', 'created_ip',
         'updated_by_id', 'updated_by_name', 'updated_host_name', 'updated_ip',
     ];

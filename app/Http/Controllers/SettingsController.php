@@ -197,6 +197,59 @@ class SettingsController extends Controller
     }
 
     // ──────────────────────────────────────────────────────────────────
+    // TANK SIZES (total capacity in litres per fuel; null = not set)
+    // ──────────────────────────────────────────────────────────────────
+
+    private function tankSizesResponse(Station $station): array
+    {
+        $litres = fn($v) => $v === null ? null : (float) $v;
+
+        return ['tank_sizes' => [
+            'ms'    => $litres($station->tank_ms),
+            'hsd'   => $litres($station->tank_hsd),
+            'speed' => $litres($station->tank_speed),
+        ]];
+    }
+
+    public function getTankSizes(Request $request): JsonResponse
+    {
+        try {
+            $station = $this->station($request);
+            if (!$station) {
+                return $this->error(self::NO_STATION_MESSAGE, 422);
+            }
+
+            return $this->success('Tank sizes fetched.', $this->tankSizesResponse($station));
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
+
+    public function updateTankSizes(Request $request): JsonResponse
+    {
+        // Outside the try so a bad value is reported as a 422, not a 500
+        $rule = 'present|nullable|numeric|min:1|max:9999999';
+        $data = $request->validate(['ms' => $rule, 'hsd' => $rule, 'speed' => $rule]);
+
+        try {
+            $station = $this->station($request);
+            if (!$station) {
+                return $this->error(self::NO_STATION_MESSAGE, 422);
+            }
+
+            $station->update([
+                'tank_ms'    => $data['ms'],
+                'tank_hsd'   => $data['hsd'],
+                'tank_speed' => $data['speed'],
+            ]);
+
+            return $this->success('Tank sizes updated.', $this->tankSizesResponse($station->fresh()));
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage(), 500);
+        }
+    }
+
+    // ──────────────────────────────────────────────────────────────────
     // NOZZLES
     // ──────────────────────────────────────────────────────────────────
 
